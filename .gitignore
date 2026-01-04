@@ -38,3 +38,4 @@ logs/
 # Database
 *.db
 *.sqlite
+.vercel
