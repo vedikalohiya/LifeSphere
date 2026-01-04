@@ -36,7 +36,7 @@ export default function DomainsPage() {
     },
     {
       id: 'learning',
-      title: 'Learning',
+      title: 'Growth',
       description: 'Master new skills, complete courses, and expand your knowledge',
       icon: BookOpen,
       gradient: 'from-indigo-500 to-purple-600',

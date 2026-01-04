@@ -67,7 +67,7 @@ export default function LearningPage() {
         <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-2xl border border-white/10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2">Learning & Skills 🎓</h1>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2">Growth & Skills 🎓</h1>
               <p className="text-indigo-100 text-sm md:text-base lg:text-lg">Expand knowledge, master skills, earn certifications</p>
             </div>
             <div className="text-right">
@@ -77,7 +77,7 @@ export default function LearningPage() {
           </div>
         </div>
 
-        {/* Learning Stats */}
+        {/* Growth Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 backdrop-blur-xl rounded-2xl p-6 border border-blue-500/30">
             <BookOpen className="w-10 h-10 text-blue-400 mb-4" />
@@ -178,11 +178,11 @@ export default function LearningPage() {
           </div>
         </div>
 
-        {/* Learning Analytics */}
+        {/* Growth Analytics */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Weekly Hours */}
           <div className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-3xl p-8 border border-white/10">
-            <h2 className="text-2xl font-black text-white mb-6">Weekly Learning Hours</h2>
+            <h2 className="text-2xl font-black text-white mb-6">Weekly Growth Hours</h2>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={weeklyProgress}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
