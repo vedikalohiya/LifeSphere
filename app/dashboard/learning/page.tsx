@@ -55,7 +55,7 @@ export default function LearningPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 p-6 space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 p-4 md:p-6 space-y-6 md:space-y-8">
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-30">
         <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-gradient-to-br from-indigo-500/20 to-transparent rounded-full blur-3xl animate-float"></div>
@@ -64,11 +64,11 @@ export default function LearningPage() {
 
       <div className="relative z-10 space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 rounded-3xl p-8 shadow-2xl border border-white/10">
-          <div className="flex items-center justify-between">
+        <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-2xl border border-white/10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-black text-white mb-2">Learning & Skills 🎓</h1>
-              <p className="text-indigo-100 text-lg">Expand knowledge, master skills, earn certifications</p>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2">Learning & Skills 🎓</h1>
+              <p className="text-indigo-100 text-sm md:text-base lg:text-lg">Expand knowledge, master skills, earn certifications</p>
             </div>
             <div className="text-right">
               <div className="text-5xl font-black text-white">{learningStats.currentStreak}</div>

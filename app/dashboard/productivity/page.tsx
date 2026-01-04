@@ -80,7 +80,7 @@ export default function ProductivityPage() {
   const completionRate = (completedTasks / totalTasks) * 100
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-violet-950 to-slate-950 p-6 space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-violet-950 to-slate-950 p-4 md:p-6 space-y-6 md:space-y-8">
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-30">
         <div className="absolute top-0 right-1/3 w-[600px] h-[600px] bg-gradient-to-br from-violet-500/20 to-transparent rounded-full blur-3xl animate-float"></div>
@@ -89,11 +89,11 @@ export default function ProductivityPage() {
 
       <div className="relative z-10 space-y-6">
         {/* Header */}
-        <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 rounded-3xl p-8 shadow-2xl border border-white/10">
-          <div className="flex items-center justify-between">
+        <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-2xl border border-white/10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-black text-white mb-2">Productivity Hub ⚡</h1>
-              <p className="text-violet-100 text-lg">Manage tasks, track time, maximize efficiency</p>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-white mb-2">Productivity Hub ⚡</h1>
+              <p className="text-violet-100 text-sm md:text-base lg:text-lg">Manage tasks, track time, maximize efficiency</p>
             </div>
             <div className="text-center">
               <div className="text-5xl font-black text-white">{productivityStats.productivityScore}%</div>
@@ -131,9 +131,9 @@ export default function ProductivityPage() {
           <div className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-3xl p-8 border border-white/10">
             <h2 className="text-3xl font-black text-white mb-6">Pomodoro Timer</h2>
             
-            <div className="flex justify-center mb-8">
+            <div className="flex justify-center mb-6 md:mb-8">
               <div className="relative">
-                <svg className="w-64 h-64 transform -rotate-90">
+                <svg className="w-48 h-48 md:w-64 md:h-64 transform -rotate-90">
                   <circle
                     cx="128"
                     cy="128"
@@ -156,7 +156,7 @@ export default function ProductivityPage() {
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="text-6xl font-black text-white mb-2">{formatTime(pomodoroTime)}</div>
+                  <div className="text-4xl md:text-6xl font-black text-white mb-2">{formatTime(pomodoroTime)}</div>
                   <div className={`text-xl font-bold ${pomodoroMode === 'work' ? 'text-purple-400' : 'text-emerald-400'}`}>
                     {pomodoroMode === 'work' ? 'Focus Time' : 'Break Time'}
                   </div>

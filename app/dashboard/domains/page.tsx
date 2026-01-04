@@ -55,7 +55,7 @@ export default function DomainsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 md:p-6">
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20">
         <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-gradient-to-br from-blue-500/30 to-transparent rounded-full blur-3xl animate-float"></div>
@@ -64,37 +64,37 @@ export default function DomainsPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-6xl font-black text-white mb-4">
+        <div className="text-center mb-8 md:mb-12">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white mb-3 md:mb-4 px-2">
             Explore Life Domains 🌟
           </h1>
-          <p className="text-xl text-gray-400">
+          <p className="text-base md:text-xl text-gray-400 px-4">
             Choose a domain to start tracking and improving your life
           </p>
         </div>
 
         {/* Domain Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
           {domains.map((domain) => {
             const Icon = domain.icon
             return (
               <div
                 key={domain.id}
                 onClick={() => router.push(domain.path)}
-                className="group bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-3xl p-8 border border-white/10 cursor-pointer transform hover:scale-105 transition-all duration-500 hover:shadow-2xl hover:shadow-purple-500/20"
+                className="group bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-5 md:p-8 border border-white/10 cursor-pointer transform hover:scale-105 transition-all duration-500 hover:shadow-2xl hover:shadow-purple-500/20 active:scale-95"
               >
                 {/* Icon */}
-                <div className={`w-20 h-20 bg-gradient-to-br ${domain.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform duration-500`}>
-                  <Icon className="w-10 h-10 text-white" />
+                <div className={`w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br ${domain.gradient} rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 group-hover:rotate-12 transition-transform duration-500`}>
+                  <Icon className="w-8 h-8 md:w-10 md:h-10 text-white" />
                 </div>
 
                 {/* Title */}
-                <h2 className="text-3xl font-black text-white mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-blue-400 group-hover:to-purple-400 transition-all duration-300">
+                <h2 className="text-2xl md:text-3xl font-black text-white mb-2 md:mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-blue-400 group-hover:to-purple-400 transition-all duration-300">
                   {domain.title}
                 </h2>
 
                 {/* Description */}
-                <p className="text-gray-400 mb-6 leading-relaxed">
+                <p className="text-sm md:text-base text-gray-400 mb-4 md:mb-6 leading-relaxed">
                   {domain.description}
                 </p>
 
@@ -109,7 +109,7 @@ export default function DomainsPage() {
                 </div>
 
                 {/* CTA Button */}
-                <button className={`w-full px-6 py-4 bg-gradient-to-r ${domain.gradient} text-white font-bold rounded-xl flex items-center justify-center space-x-2 group-hover:shadow-lg transition-all duration-300`}>
+                <button className={`w-full px-4 md:px-6 py-3 md:py-4 bg-gradient-to-r ${domain.gradient} text-white text-sm md:text-base font-bold rounded-lg md:rounded-xl flex items-center justify-center space-x-2 group-hover:shadow-lg transition-all duration-300 active:scale-95`}>
                   <span>Get Started</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" />
                 </button>
@@ -119,9 +119,9 @@ export default function DomainsPage() {
         </div>
 
         {/* Bottom Info */}
-        <div className="mt-16 text-center">
-          <div className="inline-block bg-gradient-to-r from-blue-500/10 to-purple-500/10 backdrop-blur-xl rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-bold text-white mb-3">
+        <div className="mt-10 md:mt-16 text-center px-4">
+          <div className="inline-block bg-gradient-to-r from-blue-500/10 to-purple-500/10 backdrop-blur-xl rounded-xl md:rounded-2xl p-6 md:p-8 border border-white/10 max-w-3xl">
+            <h3 className="text-xl md:text-2xl font-bold text-white mb-2 md:mb-3">
               🎯 Comprehensive Life Management
             </h3>
             <p className="text-gray-400 max-w-2xl">

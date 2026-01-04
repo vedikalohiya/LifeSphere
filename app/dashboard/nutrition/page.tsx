@@ -93,14 +93,14 @@ export default function NutritionPage() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10 backdrop-blur-xl rounded-2xl p-6 border border-blue-500/30">
-            <div className="flex items-center justify-between mb-4">
-              <Target className="w-10 h-10 text-blue-400" />
-              <span className="text-sm text-gray-400">Protein</span>
+          <div className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10 backdrop-blur-xl rounded-xl md:rounded-2xl p-4 md:p-6 border border-blue-500/30">
+            <div className="flex items-center justify-between mb-3 md:mb-4">
+              <Target className="w-8 h-8 md:w-10 md:h-10 text-blue-400" />
+              <span className="text-xs md:text-sm text-gray-400">Protein</span>
             </div>
-            <div className="text-4xl font-black text-white mb-2">{totalProtein}g</div>
-            <div className="text-blue-400 font-bold">/ {proteinGoal}g</div>
-            <div className="w-full bg-slate-800 rounded-full h-2 mt-3">
+            <div className="text-2xl md:text-4xl font-black text-white mb-1 md:mb-2">{totalProtein}g</div>
+            <div className="text-blue-400 text-sm md:text-base font-bold">/ {proteinGoal}g</div>
+            <div className="w-full bg-slate-800 rounded-full h-1.5 md:h-2 mt-2 md:mt-3">
               <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full" style={{width: `${(totalProtein/proteinGoal)*100}%`}}></div>
             </div>
           </div>
