@@ -66,7 +66,6 @@ export default function SignupPage() {
       localStorage.setItem('user', JSON.stringify({ email: formData.email, name: formData.name }))
       setTimeout(() => router.push('/dashboard'), 1000)
     }
-    }
   }
 
   return (
