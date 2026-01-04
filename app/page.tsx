@@ -67,26 +67,27 @@ export default function HomePage() {
       {/* Glassmorphic Navigation */}
       <nav className="relative bg-white/5 backdrop-blur-2xl border-b border-white/10 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-24">
-            <Link href="/" className="flex items-center space-x-4 group">
+          <div className="flex justify-between items-center h-16 md:h-24">
+            <Link href="/" className="flex items-center space-x-2 md:space-x-4 group">
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-violet-500 rounded-2xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
-                <div className="relative w-14 h-14 bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 rounded-2xl flex items-center justify-center shadow-2xl transform group-hover:rotate-[360deg] transition-all duration-700">
-                  <Sparkles className="w-7 h-7 text-white" />
+                <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-violet-500 rounded-xl md:rounded-2xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-600 rounded-xl md:rounded-2xl flex items-center justify-center shadow-2xl transform group-hover:rotate-[360deg] transition-all duration-700">
+                  <Sparkles className="w-5 h-5 md:w-7 md:h-7 text-white" />
                 </div>
               </div>
-              <span className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-400 animate-gradient">
+              <span className="text-xl md:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-400 animate-gradient">
                 LifeSphere
               </span>
             </Link>
-            <div className="flex items-center space-x-6">
-              <Link href="/login" className="px-8 py-3.5 text-white/80 hover:text-white font-bold text-lg transition-all duration-300 hover:scale-110">
+            <div className="flex items-center space-x-2 md:space-x-6">
+              <Link href="/login" className="px-3 md:px-8 py-2 md:py-3.5 text-white/80 hover:text-white font-bold text-sm md:text-lg transition-all duration-300 hover:scale-110">
                 Sign In
               </Link>
-              <Link href="/signup" className="group relative px-10 py-3.5 bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 text-white font-black text-lg rounded-2xl shadow-2xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 overflow-hidden">
-                <span className="relative z-10 flex items-center space-x-2">
-                  <span>Get Started Free</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <Link href="/signup" className="group relative px-4 md:px-10 py-2 md:py-3.5 bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 text-white font-black text-sm md:text-lg rounded-xl md:rounded-2xl shadow-2xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-110 overflow-hidden">
+                <span className="relative z-10 flex items-center space-x-1 md:space-x-2">
+                  <span className="hidden sm:inline">Get Started Free</span>
+                  <span className="sm:hidden">Start Free</span>
+                  <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               </Link>
@@ -96,27 +97,27 @@ export default function HomePage() {
       </nav>
 
       {/* Revolutionary Hero Section */}
-      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-40">
+      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-32 pb-16 md:pb-40">
         <div className="text-center">
           {/* Mega Badge */}
-          <div className="inline-flex items-center space-x-3 px-6 py-3 bg-gradient-to-r from-cyan-500/20 via-violet-500/20 to-fuchsia-500/20 backdrop-blur-xl rounded-full border-2 border-white/20 mb-12 shadow-2xl hover:scale-105 transition-transform duration-300">
-            <div className="flex items-center justify-center w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full animate-pulse">
-              <Zap className="w-3.5 h-3.5 text-white" />
+          <div className="inline-flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-2 md:py-3 bg-gradient-to-r from-cyan-500/20 via-violet-500/20 to-fuchsia-500/20 backdrop-blur-xl rounded-full border-2 border-white/20 mb-6 md:mb-12 shadow-2xl hover:scale-105 transition-transform duration-300">
+            <div className="flex items-center justify-center w-5 h-5 md:w-6 md:h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full animate-pulse">
+              <Zap className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 text-white" />
             </div>
-            <span className="text-lg text-white font-bold bg-clip-text">AI-Powered Life Dashboard</span>
-            <span className="px-3 py-1 bg-emerald-500 text-white text-xs font-black rounded-full">FREE</span>
+            <span className="text-sm md:text-lg text-white font-bold bg-clip-text">AI-Powered Life Dashboard</span>
+            <span className="px-2 md:px-3 py-0.5 md:py-1 bg-emerald-500 text-white text-xs font-black rounded-full">FREE</span>
           </div>
           
           {/* Mega Headline */}
-          <h1 className="text-7xl md:text-9xl font-black text-white mb-8 leading-[0.95]">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-9xl font-black text-white mb-4 md:mb-8 leading-tight md:leading-[0.95]">
             Transform Your Life
-            <span className="block mt-4 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-violet-400 to-fuchsia-400 animate-gradient">
+            <span className="block mt-2 md:mt-4 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-violet-400 to-fuchsia-400 animate-gradient">
               One Day at a Time
             </span>
           </h1>
           
           {/* Subheadline */}
-          <p className="text-2xl md:text-3xl text-gray-300 mb-16 max-w-4xl mx-auto leading-relaxed font-medium">
+          <p className="text-base sm:text-lg md:text-2xl lg:text-3xl text-gray-300 mb-8 md:mb-16 max-w-4xl mx-auto leading-relaxed font-medium px-4">
             Track habits, nurture mental wellness, connect with a supportive community.
             <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400 font-bold">
               AI insights that empower, never diagnose.
@@ -124,30 +125,30 @@ export default function HomePage() {
           </p>
           
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row justify-center gap-6 mb-20">
-            <Link href="/signup" className="group relative px-14 py-6 bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 text-white font-black text-2xl rounded-2xl shadow-2xl hover:shadow-cyan-500/60 transform hover:scale-110 transition-all duration-300 overflow-hidden">
-              <span className="relative z-10 flex items-center justify-center space-x-3">
-                <Sparkles className="w-7 h-7 group-hover:rotate-180 transition-transform duration-500" />
+          <div className="flex flex-col sm:flex-row justify-center gap-4 md:gap-6 mb-12 md:mb-20 px-4">
+            <Link href="/signup" className="group relative px-8 md:px-14 py-4 md:py-6 bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 text-white font-black text-lg md:text-2xl rounded-xl md:rounded-2xl shadow-2xl hover:shadow-cyan-500/60 transform hover:scale-110 transition-all duration-300 overflow-hidden">
+              <span className="relative z-10 flex items-center justify-center space-x-2 md:space-x-3">
+                <Sparkles className="w-5 h-5 md:w-7 md:h-7 group-hover:rotate-180 transition-transform duration-500" />
                 <span>Start Your Journey</span>
-                <ArrowRight className="w-7 h-7 group-hover:translate-x-2 transition-transform" />
+                <ArrowRight className="w-5 h-5 md:w-7 md:h-7 group-hover:translate-x-2 transition-transform" />
               </span>
               <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Link>
-            <Link href="/login" className="px-14 py-6 bg-white/10 backdrop-blur-xl text-white font-black text-2xl rounded-2xl shadow-2xl hover:bg-white/20 border-2 border-white/30 transform hover:scale-110 transition-all duration-300">
+            <Link href="/login" className="px-8 md:px-14 py-4 md:py-6 bg-white/10 backdrop-blur-xl text-white font-black text-lg md:text-2xl rounded-xl md:rounded-2xl shadow-2xl hover:bg-white/20 border-2 border-white/30 transform hover:scale-110 transition-all duration-300">
               Sign In
             </Link>
           </div>
 
           {/* Feature Preview Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto mb-16">
-            <div className="group bg-gradient-to-br from-cyan-500/10 to-blue-500/10 backdrop-blur-xl p-6 rounded-3xl border border-cyan-500/30 hover:border-cyan-400 shadow-xl hover:shadow-cyan-500/50 transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
-              <Moon className="w-10 h-10 text-cyan-400 mb-3 mx-auto group-hover:rotate-12 transition-transform" />
-              <div className="text-3xl font-black text-white mb-1">Sleep</div>
-              <div className="text-sm text-cyan-200">Track & Optimize</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-5xl mx-auto mb-8 md:mb-16">
+            <div className="group bg-gradient-to-br from-cyan-500/10 to-blue-500/10 backdrop-blur-xl p-4 md:p-6 rounded-2xl md:rounded-3xl border border-cyan-500/30 hover:border-cyan-400 shadow-xl hover:shadow-cyan-500/50 transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
+              <Moon className="w-8 h-8 md:w-10 md:h-10 text-cyan-400 mb-2 md:mb-3 mx-auto group-hover:rotate-12 transition-transform" />
+              <div className="text-xl md:text-3xl font-black text-white mb-1">Sleep</div>
+              <div className="text-xs md:text-sm text-cyan-200">Track & Optimize</div>
             </div>
-            <div className="group bg-gradient-to-br from-blue-500/10 to-violet-500/10 backdrop-blur-xl p-6 rounded-3xl border border-blue-500/30 hover:border-blue-400 shadow-xl hover:shadow-blue-500/50 transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
-              <Droplets className="w-10 h-10 text-blue-400 mb-3 mx-auto group-hover:rotate-12 transition-transform" />
-              <div className="text-3xl font-black text-white mb-1">Hydration</div>
+            <div className="group bg-gradient-to-br from-blue-500/10 to-violet-500/10 backdrop-blur-xl p-4 md:p-6 rounded-2xl md:rounded-3xl border border-blue-500/30 hover:border-blue-400 shadow-xl hover:shadow-blue-500/50 transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
+              <Droplets className="w-8 h-8 md:w-10 md:h-10 text-blue-400 mb-2 md:mb-3 mx-auto group-hover:rotate-12 transition-transform" />
+              <div className="text-xl md:text-3xl font-black text-white mb-1">Hydration</div>
               <div className="text-sm text-blue-200">Stay Fresh</div>
             </div>
             <div className="group bg-gradient-to-br from-violet-500/10 to-purple-500/10 backdrop-blur-xl p-6 rounded-3xl border border-violet-500/30 hover:border-violet-400 shadow-xl hover:shadow-violet-500/50 transform hover:scale-110 hover:-translate-y-2 transition-all duration-300">
