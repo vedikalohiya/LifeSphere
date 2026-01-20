@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Apple, Coffee, Utensils, Pizza, TrendingUp, Plus, Search, Calendar, Target, Award, Flame, Droplet, Zap, Trophy, Star, CheckCircle2, AlertCircle, Lightbulb, ThumbsUp, ChevronRight } from 'lucide-react'
+import { Apple, Coffee, Utensils, Pizza, TrendingUp, Plus, Search, Calendar, Target, Award, Flame, Droplet, Zap, Trophy, Star, CheckCircle2, AlertCircle, Lightbulb, ThumbsUp, ChevronRight, X, Trash2 } from 'lucide-react'
 import { PieChart, Pie, Cell, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadialBarChart, RadialBar } from 'recharts'
 import toast from 'react-hot-toast'
 
@@ -31,6 +31,73 @@ export default function NutritionPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [nutritionGoal, setNutritionGoal] = useState<'weight-loss' | 'maintain' | 'muscle-gain'>('maintain')
   const [streak, setStreak] = useState(12) // days logged
+  const [showAddMealModal, setShowAddMealModal] = useState(false)
+  const [showSearchModal, setShowSearchModal] = useState(false)
+  const [newMeal, setNewMeal] = useState({
+    name: '',
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+    fiber: 0,
+    sugar: 0,
+    type: 'breakfast' as 'breakfast' | 'lunch' | 'dinner' | 'snack'
+  })
+
+  // Functions
+  const addMeal = () => {
+    if (!newMeal.name) return
+    
+    // Determine quality based on macros
+    let quality: 'balanced' | 'high-protein' | 'high-carb' | 'high-fat' = 'balanced'
+    if (newMeal.protein > newMeal.carbs && newMeal.protein > newMeal.fats) quality = 'high-protein'
+    else if (newMeal.carbs > newMeal.protein && newMeal.carbs > newMeal.fats) quality = 'high-carb'
+    else if (newMeal.fats > newMeal.protein && newMeal.fats > newMeal.carbs) quality = 'high-fat'
+
+    const meal: Meal = {
+      id: Date.now().toString(),
+      ...newMeal,
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      quality
+    }
+    
+    setMeals([...meals, meal])
+    toast.success(`Added ${newMeal.name}!`)
+    setShowAddMealModal(false)
+    setNewMeal({
+      name: '',
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fats: 0,
+      fiber: 0,
+      sugar: 0,
+      type: 'breakfast'
+    })
+  }
+
+  const addSuggestedMeal = (meal: typeof suggestedMeals[0]) => {
+    const newMealData: Meal = {
+      id: Date.now().toString(),
+      name: meal.name,
+      calories: meal.calories,
+      protein: meal.protein,
+      carbs: meal.carbs,
+      fats: meal.fats,
+      fiber: 5,
+      sugar: 3,
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      type: 'snack',
+      quality: meal.protein > 25 ? 'high-protein' : 'balanced'
+    }
+    setMeals([...meals, newMealData])
+    toast.success(`Added ${meal.name}!`)
+  }
+
+  const deleteMeal = (id: string) => {
+    setMeals(meals.filter(m => m.id !== id))
+    toast.success('Meal deleted')
+  }
 
   const totalCalories = meals.reduce((sum, meal) => sum + meal.calories, 0)
   const totalProtein = meals.reduce((sum, meal) => sum + meal.protein, 0)
@@ -162,7 +229,10 @@ export default function NutritionPage() {
                 <option value="maintain">Maintain</option>
                 <option value="muscle-gain">Muscle Gain</option>
               </select>
-              <button className="px-6 md:px-8 py-3 md:py-4 bg-white text-emerald-600 font-bold rounded-xl md:rounded-2xl hover:shadow-lg transform hover:scale-110 transition-all duration-300 flex items-center space-x-2">
+              <button 
+                onClick={() => setShowAddMealModal(true)}
+                className="px-6 md:px-8 py-3 md:py-4 bg-white text-emerald-600 font-bold rounded-xl md:rounded-2xl hover:shadow-lg transform hover:scale-110 transition-all duration-300 flex items-center space-x-2"
+              >
                 <Plus className="w-5 h-5" />
                 <span>Log Meal</span>
               </button>
@@ -352,7 +422,10 @@ export default function NutritionPage() {
                     <span>{meal.calories} cal</span>
                     <span>{meal.protein}g protein</span>
                   </div>
-                  <button className="w-full mt-3 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all flex items-center justify-center space-x-1 text-sm">
+                  <button 
+                    onClick={() => addSuggestedMeal(meal)}
+                    className="w-full mt-3 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all flex items-center justify-center space-x-1 text-sm active:scale-95"
+                  >
                     <Plus className="w-4 h-4" />
                     <span>Add</span>
                   </button>
@@ -413,7 +486,10 @@ export default function NutritionPage() {
         <div className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-white/10">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl md:text-3xl font-black text-white">Today's Meals</h2>
-            <button className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-lg hover:shadow-lg transition-all flex items-center space-x-2 text-sm">
+            <button 
+              onClick={() => setShowAddMealModal(true)}
+              className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-lg hover:shadow-lg transition-all flex items-center space-x-2 text-sm"
+            >
               <Search className="w-4 h-4" />
               <span className="hidden sm:inline">Search Food</span>
             </button>
@@ -433,7 +509,7 @@ export default function NutritionPage() {
                   </div>
 
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-4 flex-1">
                       <div className={`w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br ${mealType.color} rounded-xl flex items-center justify-center flex-shrink-0`}>
                         <Icon className="w-6 h-6 md:w-8 md:h-8 text-white" />
                       </div>
@@ -460,6 +536,13 @@ export default function NutritionPage() {
                         <div className="text-xs text-gray-400">fats</div>
                       </div>
                     </div>
+                    <button
+                      onClick={() => deleteMeal(meal.id)}
+                      className="ml-auto md:ml-4 px-3 py-2 bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg hover:bg-red-500/30 transition-all flex items-center space-x-1 text-sm"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span className="hidden sm:inline">Delete</span>
+                    </button>
                   </div>
                 </div>
               )
@@ -467,6 +550,131 @@ export default function NutritionPage() {
           </div>
         </div>
       </div>
+
+      {/* Add Meal Modal */}
+      {showAddMealModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setShowAddMealModal(false)}>
+          <div className="bg-gradient-to-br from-slate-900 to-slate-950 rounded-3xl p-6 md:p-8 border border-white/10 max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl md:text-3xl font-black text-white">Add Meal</h2>
+              <button onClick={() => setShowAddMealModal(false)} className="p-2 hover:bg-white/10 rounded-lg transition-all">
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-gray-300 text-sm font-semibold mb-2 block">Meal Name</label>
+                <input
+                  type="text"
+                  value={newMeal.name}
+                  onChange={(e) => setNewMeal({...newMeal, name: e.target.value})}
+                  placeholder="e.g., Chicken Salad"
+                  className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="text-gray-300 text-sm font-semibold mb-2 block">Meal Type</label>
+                <select
+                  value={newMeal.type}
+                  onChange={(e) => setNewMeal({...newMeal, type: e.target.value as any})}
+                  className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500 transition-all"
+                >
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack">Snack</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Calories</label>
+                  <input
+                    type="number"
+                    value={newMeal.calories || ''}
+                    onChange={(e) => setNewMeal({...newMeal, calories: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Protein (g)</label>
+                  <input
+                    type="number"
+                    value={newMeal.protein || ''}
+                    onChange={(e) => setNewMeal({...newMeal, protein: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Carbs (g)</label>
+                  <input
+                    type="number"
+                    value={newMeal.carbs || ''}
+                    onChange={(e) => setNewMeal({...newMeal, carbs: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Fats (g)</label>
+                  <input
+                    type="number"
+                    value={newMeal.fats || ''}
+                    onChange={(e) => setNewMeal({...newMeal, fats: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Fiber (g)</label>
+                  <input
+                    type="number"
+                    value={newMeal.fiber || ''}
+                    onChange={(e) => setNewMeal({...newMeal, fiber: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="text-gray-300 text-sm font-semibold mb-2 block">Sugar (g)</label>
+                  <input
+                    type="number"
+                    value={newMeal.sugar || ''}
+                    onChange={(e) => setNewMeal({...newMeal, sugar: Number(e.target.value)})}
+                    placeholder="0"
+                    className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  onClick={() => setShowAddMealModal(false)}
+                  className="flex-1 px-6 py-3 bg-slate-800 border border-slate-700 text-white font-bold rounded-xl hover:bg-slate-700 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={addMeal}
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-xl hover:shadow-lg transition-all"
+                >
+                  Add Meal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
