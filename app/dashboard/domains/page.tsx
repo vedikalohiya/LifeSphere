@@ -35,13 +35,13 @@ export default function DomainsPage() {
       features: ['Budget Tracking', 'Expense Categories', 'Savings Goals', 'Financial Trends']
     },
     {
-      id: 'learning',
-      title: 'Growth',
-      description: 'Master new skills, complete courses, and expand your knowledge',
-      icon: BookOpen,
+      id: 'goals',
+      title: 'Goals',
+      description: 'Set targets, track milestones, and achieve your dreams',
+      icon: Target,
       gradient: 'from-indigo-500 to-purple-600',
-      path: '/dashboard/learning',
-      features: ['Course Progress', 'Skill Mastery', 'Certifications', 'Learning Analytics']
+      path: '/dashboard/goals',
+      features: ['Goal Tracking', 'Milestones', 'Progress Analytics', 'Achievement Badges']
     },
     {
       id: 'productivity',
