@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   description: 'Your Life Dashboard for habits, mental wellness, and community connection',
   manifest: '/manifest.json',
   themeColor: '#3b82f6',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/icon-192.png',
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
