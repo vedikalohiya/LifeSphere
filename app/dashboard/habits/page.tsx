@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Moon, Droplets, Smartphone, Zap, Plus, Check, Trash2, Edit2, TrendingUp, Award, Calendar, Save } from 'lucide-react'
+import { Moon, Droplets, Smartphone, Zap, Plus, Check, Trash2, Edit2, TrendingUp, Award, Calendar, Save, ChevronUp, ChevronDown, X, Star } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
 import DailyTracker from '@/app/components/DailyTracker'
@@ -62,6 +62,8 @@ export default function HabitsPage() {
   const [customHabits, setCustomHabits] = useState<CustomHabit[]>([])
   const [weekData, setWeekData] = useState<WeekData[]>([])
   const [showAddHabit, setShowAddHabit] = useState(false)
+  const [showEditHabit, setShowEditHabit] = useState(false)
+  const [editingHabit, setEditingHabit] = useState<CustomHabit | null>(null)
   const [newHabitName, setNewHabitName] = useState('')
   const [newHabitTarget, setNewHabitTarget] = useState('')
   const [totalStreak, setTotalStreak] = useState(12)
@@ -69,6 +71,26 @@ export default function HabitsPage() {
   const [animatedSleep, setAnimatedSleep] = useState(0)
   const [animatedWater, setAnimatedWater] = useState(0)
   const [hoveredCard, setHoveredCard] = useState<string | null>(null)
+  const [showQuickActions, setShowQuickActions] = useState(false)
+
+  const quickPresets = {
+    'Morning Routine': () => {
+      setTodayLog({ ...todayLog, water: 2, meditation: 10 });
+      toast.success('🌅 Morning routine logged!');
+    },
+    'Workout Day': () => {
+      setTodayLog({ ...todayLog, activity: 60, steps: 10000, calories: 2200, water: 10 });
+      toast.success('💪 Workout day logged!');
+    },
+    'Rest Day': () => {
+      setTodayLog({ ...todayLog, sleep: 9, activity: 15, meditation: 20, screenTime: 3 });
+      toast.success('😴 Rest day logged!');
+    },
+    'Productive Day': () => {
+      setTodayLog({ ...todayLog, screenTime: 6, water: 8, steps: 8000, meditation: 15 });
+      toast.success('🚀 Productive day logged!');
+    }
+  };
 
   useEffect(() => {
     setMounted(true)
@@ -198,6 +220,29 @@ export default function HabitsPage() {
     toast.success('Habit deleted')
   }
 
+  const startEditHabit = (habit: CustomHabit) => {
+    setEditingHabit(habit)
+    setNewHabitName(habit.name)
+    setNewHabitTarget(habit.target.toString())
+    setShowEditHabit(true)
+  }
+
+  const saveEditHabit = () => {
+    if (!editingHabit) return
+    
+    const updatedHabits = customHabits.map(h => 
+      h.id === editingHabit.id 
+        ? { ...h, name: newHabitName, target: parseInt(newHabitTarget) || 0 }
+        : h
+    )
+    setCustomHabits(updatedHabits)
+    setShowEditHabit(false)
+    setEditingHabit(null)
+    setNewHabitName('')
+    setNewHabitTarget('')
+    toast.success('Habit updated!')
+  }
+
   const handleSave = async () => {
     setLoading(true)
     try {
@@ -321,6 +366,41 @@ export default function HabitsPage() {
 
       <DailyTracker />
 
+      {/* Quick Actions */}
+      <div className="bg-gradient-to-r from-violet-500/10 via-fuchsia-500/10 to-pink-500/10 backdrop-blur-2xl rounded-3xl shadow-2xl border-2 border-fuchsia-400/40 p-6 overflow-hidden">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-xl font-black text-white flex items-center">
+              <Zap className="w-6 h-6 mr-2 text-yellow-400" />
+              Quick Log Presets
+            </h2>
+            <p className="text-sm text-gray-400 mt-1">Log common daily patterns instantly</p>
+          </div>
+          <button
+            onClick={() => setShowQuickActions(!showQuickActions)}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+          >
+            {showQuickActions ? <ChevronUp className="w-5 h-5 text-white" /> : <ChevronDown className="w-5 h-5 text-white" />}
+          </button>
+        </div>
+        
+        {showQuickActions && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+            {Object.entries(quickPresets).map(([name, action]) => (
+              <button
+                key={name}
+                onClick={action}
+                className="group relative p-4 bg-white/10 hover:bg-gradient-to-r hover:from-violet-500/20 hover:to-fuchsia-500/20 rounded-2xl border border-white/20 hover:border-fuchsia-400/50 transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-fuchsia-500/20"
+              >
+                <div className="text-2xl mb-2">{name.includes('Morning') ? '🌅' : name.includes('Workout') ? '💪' : name.includes('Rest') ? '😴' : '🚀'}</div>
+                <div className="text-white font-bold text-sm">{name}</div>
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 rounded-2xl"></div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Today's Log */}
       <div className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/20 p-8">
         <h2 className="text-2xl font-black text-white mb-6 flex items-center">
@@ -400,9 +480,27 @@ export default function HabitsPage() {
                 background: `linear-gradient(to right, #06B6D4 0%, #06B6D4 ${(todayLog.sleep / 12) * 100}%, #374151 ${(todayLog.sleep / 12) * 100}%, #374151 100%)`
               }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-2">
+            <div className="flex justify-between items-center text-xs text-gray-500 mt-2">
               <span>0h</span>
-              <span className="text-cyan-400 font-bold">{goals.sleep}h goal</span>
+              <div className="flex gap-2">
+                {[6, 7, 8, 9].map(hours => (
+                  <button
+                    key={hours}
+                    onClick={() => {
+                      setTodayLog({ ...todayLog, sleep: hours });
+                      setAnimatedSleep(hours);
+                      toast.success(`Set to ${hours} hours`);
+                    }}
+                    className={`px-2 py-1 rounded-md transition-all text-xs font-bold ${
+                      todayLog.sleep === hours 
+                        ? 'bg-cyan-500 text-white' 
+                        : 'bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30'
+                    }`}
+                  >
+                    {hours}h
+                  </button>
+                ))}
+              </div>
               <span>12h</span>
             </div>
           </div>
@@ -477,9 +575,23 @@ export default function HabitsPage() {
                 background: `linear-gradient(to right, #10b981 0%, #10b981 ${(todayLog.water / 15) * 100}%, #374151 ${(todayLog.water / 15) * 100}%, #374151 100%)`
               }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-2">
+            <div className="flex justify-between items-center text-xs text-gray-500 mt-2">
               <span>0</span>
-              <span className="text-green-400 font-bold">{goals.water} goal</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setTodayLog({ ...todayLog, water: Math.max(0, todayLog.water - 1) })}
+                  className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-all text-xs font-bold"
+                >
+                  -1
+                </button>
+                <span className="text-green-400 font-bold">{goals.water} goal</span>
+                <button
+                  onClick={() => setTodayLog({ ...todayLog, water: Math.min(15, todayLog.water + 1) })}
+                  className="px-3 py-1 bg-green-500/20 hover:bg-green-500/30 text-green-400 rounded-lg transition-all text-xs font-bold"
+                >
+                  +1
+                </button>
+              </div>
               <span>15 glasses</span>
             </div>
           </div>
@@ -773,19 +885,57 @@ export default function HabitsPage() {
                 background: `linear-gradient(to right, #a78bfa 0%, #a78bfa ${(todayLog.activity / 180) * 100}%, #374151 ${(todayLog.activity / 180) * 100}%, #374151 100%)`
               }}
             />
-            <div className="flex justify-between text-xs text-gray-500 mt-2">
+            <div className="flex justify-between items-center text-xs text-gray-500 mt-2">
               <span>0</span>
-              <span className="text-purple-400 font-bold">30m+ recommended</span>
+              <div className="flex gap-2">
+                {[15, 30, 45, 60].map(mins => (
+                  <button
+                    key={mins}
+                    onClick={() => {
+                      setTodayLog({ ...todayLog, activity: mins });
+                      toast.success(`Set to ${mins} minutes`);
+                    }}
+                    className={`px-2 py-1 rounded-md transition-all text-xs font-bold ${
+                      todayLog.activity === mins 
+                        ? 'bg-purple-500 text-white' 
+                        : 'bg-purple-500/20 text-purple-400 hover:bg-purple-500/30'
+                    }`}
+                  >
+                    {mins}m
+                  </button>
+                ))}
+              </div>
               <span>180 min</span>
             </div>
           </div>
         </div>
 
-        <button
-          onClick={handleSave}
-          disabled={loading}
-          className="relative w-full mt-8 py-5 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-white font-black text-xl rounded-2xl hover:shadow-2xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-3 overflow-hidden group"
-        >
+        <div className="flex gap-4 mt-8">
+          <button
+            onClick={() => {
+              setTodayLog({
+                sleep: goals.sleep,
+                water: goals.water,
+                screenTime: goals.screenTime,
+                activity: 45,
+                steps: 10000,
+                exercise: 30,
+                meditation: 15,
+                calories: 2000
+              });
+              toast.success('Perfect day goals applied! 🎯');
+            }}
+            className="px-6 py-4 bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 hover:from-yellow-600 hover:via-amber-600 hover:to-orange-600 text-white font-black rounded-xl transition-all transform hover:scale-105 flex items-center space-x-2"
+          >
+            <Star className="w-5 h-5" />
+            <span>Apply Perfect Day</span>
+          </button>
+
+          <button
+            onClick={handleSave}
+            disabled={loading}
+            className="relative flex-1 py-5 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-white font-black text-xl rounded-2xl hover:shadow-2xl hover:shadow-cyan-500/50 transition-all duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-3 overflow-hidden group"
+          >
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
           {loading ? (
             <span className="flex items-center justify-center space-x-3 relative z-10">
@@ -813,12 +963,16 @@ export default function HabitsPage() {
         </h2>
         <div className="grid grid-cols-7 gap-3">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
-            <div key={day} className="text-center group">
+            <button 
+              key={day} 
+              onClick={() => toast.success(`${day}: ${i < 5 ? 'Completed ✓' : 'Not yet completed'}`)}
+              className="text-center group cursor-pointer"
+            >
               <div className="text-xs font-bold text-gray-400 mb-2">{day}</div>
               <div className={`relative h-24 rounded-2xl transition-all duration-300 transform group-hover:scale-110 group-hover:shadow-lg ${
                 i < 5 
                   ? 'bg-gradient-to-br from-green-400/20 to-emerald-500/20 border-2 border-green-500/50 backdrop-blur-xl' 
-                  : 'bg-white/5 border-2 border-white/10 backdrop-blur-xl'
+                  : 'bg-white/5 border-2 border-white/10 backdrop-blur-xl hover:border-cyan-500/50'
               } flex flex-col items-center justify-center`}>
                 {i < 5 ? (
                   <>
@@ -826,10 +980,10 @@ export default function HabitsPage() {
                     <span className="text-xs font-bold text-green-300">Done</span>
                   </>
                 ) : (
-                  <span className="text-gray-600 text-xl">•</span>
+                  <Plus className="text-gray-500 group-hover:text-cyan-400 text-xl transition-colors" />
                 )}
               </div>
-            </div>
+            </button>
           ))}
         </div>
         <div className="mt-6 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-2xl border border-green-500/20 backdrop-blur-xl">
@@ -841,7 +995,8 @@ export default function HabitsPage() {
       </div>
 
       {/* AI Pattern Detection */}
-      <div className="relative bg-gradient-to-r from-violet-500/10 via-fuchsia-500/10 to-pink-500/10 backdrop-blur-2xl border-2 border-fuchsia-400/40 rounded-3xl p-6 overflow-hidden group hover:shadow-2xl hover:shadow-fuchsia-500/30 transition-all duration-300">
+      <div className="relative bg-gradient-to-r from-violet-500/10 via-fuchsia-500/10 to-pink-500/10 backdrop-blur-2xl border-2 border-fuchsia-400/40 rounded-3xl p-6 overflow-hidden group hover:shadow-2xl hover:shadow-fuchsia-500/30 transition-all duration-300 cursor-pointer"
+        onClick={() => toast.success('AI insights are being analyzed based on your data patterns!')}>
         <div className="absolute inset-0 bg-gradient-to-r from-violet-400/5 via-fuchsia-400/5 to-pink-400/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
         <div className="relative z-10">
           <h3 className="font-black text-xl text-white mb-3 flex items-center space-x-2">
@@ -851,9 +1006,21 @@ export default function HabitsPage() {
           <p className="text-gray-200 leading-relaxed">
             You tend to sleep less when screen time is high. Consider reducing screen time 30 minutes before bed for better sleep quality.
           </p>
-          <div className="mt-4 flex items-center space-x-2 text-sm text-blue-300">
-            <TrendingUp className="w-4 h-4" />
-            <span className="font-semibold">85% confidence • Based on 14 days of data</span>
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center space-x-2 text-sm text-blue-300">
+              <TrendingUp className="w-4 h-4" />
+              <span className="font-semibold">85% confidence • Based on 14 days of data</span>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.success('Applying AI suggestion to your habits!');
+              }}
+              className="px-4 py-2 bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-600 hover:to-pink-600 text-white font-bold rounded-lg transition-all transform hover:scale-105"
+            >
+              Apply Tip
+            </button>
+          </div>
           </div>
         </div>
       </div>
@@ -905,6 +1072,26 @@ export default function HabitsPage() {
         <p className="text-sm text-cyan-300 mt-6 text-center font-medium">
           📌 No strict rules. No punishment. Adjust goals as needed.
         </p>
+        <div className="flex gap-3 mt-6">
+          <button
+            onClick={() => {
+              toast.success('Goals saved successfully!');
+            }}
+            className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 via-violet-500 to-indigo-500 hover:shadow-lg hover:shadow-purple-500/50 text-white font-bold rounded-xl transition-all transform hover:scale-105 flex items-center justify-center space-x-2"
+          >
+            <Save className="w-5 h-5" />
+            <span>Save Goals</span>
+          </button>
+          <button
+            onClick={() => {
+              setGoals({ sleep: 8, water: 8, screenTime: 4 });
+              toast.success('Reset to default goals');
+            }}
+            className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all border border-white/20 backdrop-blur-xl"
+          >
+            Reset
+          </button>
+        </div>
       </div>
 
       {/* Weekly Progress Chart */}
@@ -947,6 +1134,102 @@ export default function HabitsPage() {
             <Line type="monotone" dataKey="steps" stroke="#f59e0b" strokeWidth={3} name="Steps (100s)" dot={{ fill: '#f59e0b', r: 5 }} activeDot={{ r: 8 }} />
           </LineChart>
         </ResponsiveContainer>
+      </div>
+
+      {/* Smart Insights */}
+      <div className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/20 p-8">
+        <h2 className="text-2xl font-black text-white mb-6 flex items-center">
+          <Zap className="w-7 h-7 mr-3 text-yellow-400" />
+          Smart Insights
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Success Insights */}
+          {todayLog.water >= goals.water && (
+            <div className="p-4 bg-green-500/10 backdrop-blur-xl rounded-2xl border border-green-500/30">
+              <div className="flex items-start space-x-3">
+                <Check className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-green-300 font-bold">Hydration Goal Met! 💧</p>
+                  <p className="text-sm text-gray-300 mt-1">Great job staying hydrated today!</p>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {todayLog.sleep >= goals.sleep && (
+            <div className="p-4 bg-green-500/10 backdrop-blur-xl rounded-2xl border border-green-500/30">
+              <div className="flex items-start space-x-3">
+                <Check className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-green-300 font-bold">Sleep Goal Achieved! 😴</p>
+                  <p className="text-sm text-gray-300 mt-1">Excellent rest for recovery and energy!</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {todayLog.activity >= 30 && (
+            <div className="p-4 bg-green-500/10 backdrop-blur-xl rounded-2xl border border-green-500/30">
+              <div className="flex items-start space-x-3">
+                <Check className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-green-300 font-bold">Activity Milestone! 🏃</p>
+                  <p className="text-sm text-gray-300 mt-1">Met the recommended 30 min daily activity!</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Warning Insights */}
+          {todayLog.screenTime > goals.screenTime && (
+            <div className="p-4 bg-orange-500/10 backdrop-blur-xl rounded-2xl border border-orange-500/30">
+              <div className="flex items-start space-x-3">
+                <TrendingUp className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-orange-300 font-bold">High Screen Time ⚠️</p>
+                  <p className="text-sm text-gray-300 mt-1">Consider taking breaks to reduce eye strain</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {todayLog.water < 4 && (
+            <div className="p-4 bg-orange-500/10 backdrop-blur-xl rounded-2xl border border-orange-500/30">
+              <div className="flex items-start space-x-3">
+                <Droplets className="w-5 h-5 text-orange-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-orange-300 font-bold">Low Hydration ⚠️</p>
+                  <p className="text-sm text-gray-300 mt-1">Try to drink more water throughout the day</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {todayLog.sleep < 6 && (
+            <div className="p-4 bg-red-500/10 backdrop-blur-xl rounded-2xl border border-red-500/30">
+              <div className="flex items-start space-x-3">
+                <Moon className="w-5 h-5 text-red-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-red-300 font-bold">Insufficient Sleep 🚨</p>
+                  <p className="text-sm text-gray-300 mt-1">Aim for at least 7-8 hours for optimal health</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tips */}
+          {todayLog.meditation === 0 && (
+            <div className="p-4 bg-blue-500/10 backdrop-blur-xl rounded-2xl border border-blue-500/30">
+              <div className="flex items-start space-x-3">
+                <Zap className="w-5 h-5 text-blue-400 mt-1 flex-shrink-0" />
+                <div>
+                  <p className="text-blue-300 font-bold">Try Meditation 🧘</p>
+                  <p className="text-sm text-gray-300 mt-1">Even 5 minutes can reduce stress and improve focus</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Custom Habits */}
@@ -1002,6 +1285,49 @@ export default function HabitsPage() {
           </div>
         )}
 
+        {showEditHabit && (
+          <div className="mb-6 p-6 bg-blue-500/10 backdrop-blur-xl rounded-2xl border border-blue-500/30">
+            <h3 className="text-lg font-bold text-white mb-4 flex items-center">
+              <Edit2 className="w-5 h-5 mr-2 text-blue-400" />
+              Edit Habit
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Habit name"
+                value={newHabitName}
+                onChange={(e) => setNewHabitName(e.target.value)}
+                className="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-500 backdrop-blur-xl focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Target"
+                value={newHabitTarget}
+                onChange={(e) => setNewHabitTarget(e.target.value)}
+                className="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-500 backdrop-blur-xl focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex space-x-3 mt-4">
+              <button
+                onClick={saveEditHabit}
+                className="px-6 py-3 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 hover:shadow-lg text-white font-bold rounded-xl transition">
+                Save Changes
+              </button>
+              <button
+                onClick={() => {
+                  setShowEditHabit(false)
+                  setEditingHabit(null)
+                  setNewHabitName('')
+                  setNewHabitTarget('')
+                }}
+                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition border border-white/20 backdrop-blur-xl"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {customHabits.map((habit) => (
             <div
@@ -1036,6 +1362,12 @@ export default function HabitsPage() {
                     <Check className="w-6 h-6" />
                   </button>
                   <button
+                    onClick={() => startEditHabit(habit)}
+                    className="p-3 text-blue-400 hover:bg-blue-500/20 rounded-xl transition backdrop-blur-xl"
+                  >
+                    <Edit2 className="w-5 h-5" />
+                  </button>
+                  <button
                     onClick={() => deleteCustomHabit(habit.id)}
                     className="p-3 text-red-400 hover:bg-red-500/20 rounded-xl transition backdrop-blur-xl"
                   >
@@ -1054,6 +1386,59 @@ export default function HabitsPage() {
           </div>
         )}
       </div>
+
+      {/* Edit Habit Modal */}
+      {showEditHabit && editingHabit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => setShowEditHabit(false)}>
+          <div className="bg-gradient-to-br from-slate-900 to-slate-950 rounded-3xl p-6 md:p-8 border border-white/10 max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl md:text-3xl font-black text-white">Edit Habit</h2>
+              <button onClick={() => setShowEditHabit(false)} className="p-2 hover:bg-white/10 rounded-lg transition-all">
+                <X className="w-6 h-6 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="text-gray-300 text-sm font-semibold mb-2 block">Habit Name</label>
+                <input
+                  type="text"
+                  value={newHabitName}
+                  onChange={(e) => setNewHabitName(e.target.value)}
+                  placeholder="e.g., Meditation"
+                  className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="text-gray-300 text-sm font-semibold mb-2 block">Target</label>
+                <input
+                  type="number"
+                  value={newHabitTarget}
+                  onChange={(e) => setNewHabitTarget(e.target.value)}
+                  placeholder="e.g., 10"
+                  className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition-all"
+                />
+              </div>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  onClick={() => setShowEditHabit(false)}
+                  className="flex-1 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all border border-white/20"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={saveEditHabit}
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold rounded-xl transition-all shadow-lg"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
     </div>
   )

@@ -17,14 +17,17 @@ interface Meal {
   time: string
   type: 'breakfast' | 'lunch' | 'dinner' | 'snack'
   quality: 'balanced' | 'high-protein' | 'high-carb' | 'high-fat'
+  mood?: 'happy' | 'stressed' | 'tired' | 'energetic' | 'neutral'
 }
 
 export default function NutritionPage() {
   const [meals, setMeals] = useState<Meal[]>([
-    { id: '1', name: 'Oatmeal with Berries', calories: 320, protein: 12, carbs: 58, fats: 6, fiber: 8, sugar: 12, time: '08:00', type: 'breakfast', quality: 'balanced' },
-    { id: '2', name: 'Grilled Chicken Salad', calories: 450, protein: 38, carbs: 22, fats: 24, fiber: 6, sugar: 4, time: '13:00', type: 'lunch', quality: 'high-protein' },
-    { id: '3', name: 'Salmon with Veggies', calories: 520, protein: 42, carbs: 28, fats: 26, fiber: 7, sugar: 5, time: '19:00', type: 'dinner', quality: 'balanced' },
+    { id: '1', name: 'Oatmeal with Berries', calories: 320, protein: 12, carbs: 58, fats: 6, fiber: 8, sugar: 12, time: '08:00', type: 'breakfast', quality: 'balanced', mood: 'energetic' },
+    { id: '2', name: 'Grilled Chicken Salad', calories: 450, protein: 38, carbs: 22, fats: 24, fiber: 6, sugar: 4, time: '13:00', type: 'lunch', quality: 'high-protein', mood: 'happy' },
+    { id: '3', name: 'Salmon with Veggies', calories: 520, protein: 42, carbs: 28, fats: 26, fiber: 7, sugar: 5, time: '19:00', type: 'dinner', quality: 'balanced', mood: 'neutral' },
   ])
+
+  const [yesterdayMeal, setYesterdayMeal] = useState({ name: 'Grilled Chicken Salad', calories: 450, protein: 38, carbs: 22, fats: 24 })
 
   const [waterIntake, setWaterIntake] = useState(6) // glasses
   const waterGoal = 8
@@ -41,7 +44,8 @@ export default function NutritionPage() {
     fats: 0,
     fiber: 0,
     sugar: 0,
-    type: 'breakfast' as 'breakfast' | 'lunch' | 'dinner' | 'snack'
+    type: 'breakfast' as 'breakfast' | 'lunch' | 'dinner' | 'snack',
+    mood: 'neutral' as 'happy' | 'stressed' | 'tired' | 'energetic' | 'neutral'
   })
 
   // Functions
@@ -72,7 +76,8 @@ export default function NutritionPage() {
       fats: 0,
       fiber: 0,
       sugar: 0,
-      type: 'breakfast'
+      type: 'breakfast',
+      mood: 'neutral'
     })
   }
 
@@ -97,6 +102,44 @@ export default function NutritionPage() {
   const deleteMeal = (id: string) => {
     setMeals(meals.filter(m => m.id !== id))
     toast.success('Meal deleted')
+  }
+
+  const addYesterdayMeal = () => {
+    const meal: Meal = {
+      id: Date.now().toString(),
+      name: yesterdayMeal.name,
+      calories: yesterdayMeal.calories,
+      protein: yesterdayMeal.protein,
+      carbs: yesterdayMeal.carbs,
+      fats: yesterdayMeal.fats,
+      fiber: 5,
+      sugar: 3,
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      type: 'snack',
+      quality: 'balanced',
+      mood: 'neutral'
+    }
+    setMeals([...meals, meal])
+    toast.success(`Added ${yesterdayMeal.name} from yesterday!`)
+  }
+
+  const addCommonFood = (name: string, cals: number, p: number, c: number, f: number) => {
+    const meal: Meal = {
+      id: Date.now().toString(),
+      name,
+      calories: cals,
+      protein: p,
+      carbs: c,
+      fats: f,
+      fiber: 4,
+      sugar: 2,
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      type: 'snack',
+      quality: p > c ? 'high-protein' : 'balanced',
+      mood: 'neutral'
+    }
+    setMeals([...meals, meal])
+    toast.success(`Quickly added ${name}!`)
   }
 
   const totalCalories = meals.reduce((sum, meal) => sum + meal.calories, 0)
@@ -139,6 +182,64 @@ export default function NutritionPage() {
     insights.push({ type: 'alert', text: "You've exceeded your calorie goal. Consider lighter meals." })
   } else if (calorieProgress >= 90 && calorieProgress <= 110) {
     insights.push({ type: 'success', text: 'Perfect calorie balance! Keep it up.' })
+  }
+
+  // Meal Timing Analysis
+  const mealTimes = meals.map(m => {
+    const [hours, minutes] = m.time.split(':')
+    return parseInt(hours) * 60 + parseInt(minutes)
+  }).sort((a, b) => a - b)
+  
+  const eatingWindow = mealTimes.length > 0 ? (mealTimes[mealTimes.length - 1] - mealTimes[0]) / 60 : 0
+  const lastMealTime = mealTimes.length > 0 ? mealTimes[mealTimes.length - 1] / 60 : 0
+  const lateNightEating = lastMealTime > 21 // after 9 PM
+
+  // What's Missing Today?
+  const missingNutrients: string[] = []
+  if (totalProtein < proteinGoal * 0.7) missingNutrients.push('Protein')
+  if (totalFiber < fiberGoal * 0.6) missingNutrients.push('Fiber')
+  if (totalCarbs < carbsGoal * 0.6) missingNutrients.push('Carbs')
+  if (waterIntake < 6) missingNutrients.push('Hydration')
+  
+  const suggestedFoods: string[] = []
+  if (missingNutrients.includes('Protein')) suggestedFoods.push('chicken', 'eggs', 'tofu')
+  if (missingNutrients.includes('Fiber')) suggestedFoods.push('oats', 'spinach', 'beans')
+  if (missingNutrients.includes('Carbs')) suggestedFoods.push('rice', 'quinoa', 'sweet potato')
+  if (missingNutrients.includes('Hydration')) suggestedFoods.push('water', 'herbal tea')
+
+  // Weekly Nutrition Score (0-10)
+  let nutritionScore = 10
+  if (proteinProgress < 80) nutritionScore -= 1.5
+  if (carbsProgress < 70 || carbsProgress > 130) nutritionScore -= 1
+  if (totalFiber < fiberGoal * 0.7) nutritionScore -= 1.5
+  if (totalSugar > sugarLimit) nutritionScore -= 2
+  if (calorieProgress < 80 || calorieProgress > 120) nutritionScore -= 1
+  if (waterIntake < 6) nutritionScore -= 1
+  if (lateNightEating) nutritionScore -= 0.5
+  nutritionScore = Math.max(0, Math.min(10, nutritionScore))
+
+  // Smart Coach Messages
+  const coachMessages: string[] = []
+  if (totalProtein < proteinGoal * 0.7 && meals.filter(m => m.type === 'dinner').length > 0) {
+    coachMessages.push('Protein intake is consistently low at dinner. Try adding lean protein.')
+  }
+  if (nutritionScore >= 8.5) {
+    coachMessages.push('Outstanding nutrition today! Keep this consistency up! 🌟')
+  }
+  if (eatingWindow > 14) {
+    coachMessages.push('Your eating window is quite long. Consider eating within 12 hours for better digestion.')
+  }
+  if (meals.filter(m => m.quality === 'balanced').length >= 2) {
+    coachMessages.push('Great balance in your meals today — excellent choices!')
+  }
+  if (totalFiber >= fiberGoal * 0.8) {
+    coachMessages.push('Fantastic fiber intake! Your gut health will thank you.')
+  }
+
+  // Emotional Eating Detection
+  const stressedMeals = meals.filter(m => m.mood === 'stressed').length
+  if (stressedMeals >= 2) {
+    insights.push({ type: 'tip', text: 'Multiple meals logged while stressed. Consider mindful eating or stress management techniques.' })
   }
 
   // Meal Quality Badges
@@ -317,6 +418,263 @@ export default function NutritionPage() {
             </div>
           </div>
         )}
+
+        {/* Weekly Nutrition Score & Coach Messages */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Nutrition Score */}
+          <div className="bg-gradient-to-br from-purple-500/20 via-fuchsia-500/20 to-pink-500/20 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border-2 border-fuchsia-400/40">
+            <div className="text-center">
+              <h3 className="text-xl font-black text-white mb-4 flex items-center justify-center space-x-2">
+                <Trophy className="w-6 h-6 text-yellow-400" />
+                <span>Nutrition Score</span>
+              </h3>
+              <div className="relative inline-flex items-center justify-center">
+                <svg className="w-40 h-40">
+                  <circle cx="80" cy="80" r="70" stroke="#374151" strokeWidth="10" fill="none" />
+                  <circle 
+                    cx="80" 
+                    cy="80" 
+                    r="70" 
+                    stroke="url(#scoreGradient)" 
+                    strokeWidth="10" 
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(nutritionScore / 10) * 439.6} 439.6`}
+                    transform="rotate(-90 80 80)"
+                  />
+                  <defs>
+                    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#a78bfa" />
+                      <stop offset="50%" stopColor="#ec4899" />
+                      <stop offset="100%" stopColor="#f59e0b" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute">
+                  <div className="text-5xl font-black bg-gradient-to-r from-purple-300 via-fuchsia-300 to-pink-300 bg-clip-text text-transparent">
+                    {nutritionScore.toFixed(1)}
+                  </div>
+                  <div className="text-sm text-gray-400 font-bold">/ 10</div>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2 text-sm text-gray-300">
+                <div className="flex items-center justify-between px-4">
+                  <span>Balance</span>
+                  <span className="text-fuchsia-300 font-bold">{nutritionScore >= 8 ? '✓ Good' : nutritionScore >= 6 ? '△ Fair' : '✗ Needs Work'}</span>
+                </div>
+                <div className="flex items-center justify-between px-4">
+                  <span>Consistency</span>
+                  <span className="text-fuchsia-300 font-bold">{streak >= 7 ? '✓ Excellent' : streak >= 3 ? '△ Good' : '✗ Build It'}</span>
+                </div>
+                <div className="flex items-center justify-between px-4">
+                  <span>Variety</span>
+                  <span className="text-fuchsia-300 font-bold">{meals.length >= 3 ? '✓ Great' : '△ Add More'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* AI Coach Messages */}
+          <div className="bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-indigo-500/10 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-cyan-500/30">
+            <div className="flex items-center space-x-2 mb-4">
+              <Zap className="w-6 h-6 text-cyan-400" />
+              <h3 className="text-xl font-black text-white">AI Coach</h3>
+            </div>
+            <div className="space-y-3">
+              {coachMessages.length > 0 ? coachMessages.map((msg, idx) => (
+                <div key={idx} className="bg-white/5 backdrop-blur-xl rounded-xl p-4 border border-white/10">
+                  <p className="text-gray-200 text-sm leading-relaxed">{msg}</p>
+                </div>
+              )) : (
+                <div className="text-center py-8">
+                  <Zap className="w-12 h-12 mx-auto text-gray-600 mb-3" />
+                  <p className="text-gray-400 text-sm">Keep logging meals to get personalized insights!</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* What's Missing Today? */}
+        {missingNutrients.length > 0 && (
+          <div className="bg-gradient-to-br from-orange-500/10 to-red-500/10 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-orange-500/30">
+            <div className="flex items-center space-x-2 mb-4">
+              <AlertCircle className="w-7 h-7 text-orange-400" />
+              <h2 className="text-2xl md:text-3xl font-black text-white">What's Missing Today?</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <p className="text-orange-300 font-bold mb-3">You are low on:</p>
+                <ul className="space-y-2">
+                  {missingNutrients.map((nutrient, idx) => (
+                    <li key={idx} className="flex items-center space-x-2 text-white">
+                      <span className="w-2 h-2 bg-orange-400 rounded-full"></span>
+                      <span>{nutrient}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="text-emerald-300 font-bold mb-3 flex items-center space-x-2">
+                  <ChevronRight className="w-5 h-5" />
+                  <span>Suggested foods:</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestedFoods.map((food, idx) => (
+                    <span key={idx} className="px-3 py-1 bg-emerald-500/20 border border-emerald-500/40 rounded-full text-emerald-300 text-sm font-medium">
+                      {food}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Meal Timing & Eating Window */}
+        <div className="bg-gradient-to-br from-slate-900/90 to-slate-950/90 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-white/10">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl md:text-3xl font-black text-white flex items-center space-x-2">
+              <Calendar className="w-7 h-7 text-violet-400" />
+              <span>Meal Timing</span>
+            </h2>
+            <div className="text-right">
+              <div className="text-3xl font-black bg-gradient-to-r from-violet-300 to-fuchsia-300 bg-clip-text text-transparent">
+                {eatingWindow.toFixed(1)}h
+              </div>
+              <div className="text-xs text-gray-400 font-bold">Eating Window</div>
+            </div>
+          </div>
+          
+          <div className="relative h-24 bg-slate-800/50 rounded-xl mb-4 overflow-hidden">
+            {/* Timeline markers */}
+            <div className="absolute inset-0 flex items-center justify-between px-2 text-xs text-gray-500">
+              {['6am', '9am', '12pm', '3pm', '6pm', '9pm', '12am'].map((time, idx) => (
+                <span key={idx}>{time}</span>
+              ))}
+            </div>
+            
+            {/* Meal dots */}
+            <div className="absolute inset-0 flex items-center">
+              {meals.map((meal, idx) => {
+                const [hours, minutes] = meal.time.split(':')
+                const position = ((parseInt(hours) - 6 + (parseInt(minutes) / 60)) / 18) * 100
+                return (
+                  <div
+                    key={idx}
+                    className="absolute w-3 h-3 bg-gradient-to-r from-violet-400 to-fuchsia-400 rounded-full"
+                    style={{ left: `${Math.max(0, Math.min(100, position))}%` }}
+                    title={`${meal.name} at ${meal.time}`}
+                  />
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+            <div className="bg-slate-800/50 rounded-xl p-3">
+              <div className="text-gray-400 mb-1">First Meal</div>
+              <div className="text-white font-bold">{meals.length > 0 ? meals[0].time : '--:--'}</div>
+            </div>
+            <div className="bg-slate-800/50 rounded-xl p-3">
+              <div className="text-gray-400 mb-1">Last Meal</div>
+              <div className="text-white font-bold">{meals.length > 0 ? meals[meals.length - 1].time : '--:--'}</div>
+            </div>
+            <div className="bg-slate-800/50 rounded-xl p-3">
+              <div className="text-gray-400 mb-1">Status</div>
+              <div className={`font-bold ${lateNightEating ? 'text-orange-400' : eatingWindow <= 12 ? 'text-green-400' : 'text-yellow-400'}`}>
+                {lateNightEating ? '⚠️ Late eating' : eatingWindow <= 12 ? '✓ Good window' : '△ Long window'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Remaining Calories Planner */}
+        <div className="bg-gradient-to-br from-emerald-500/10 to-teal-500/10 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-emerald-500/30">
+          <h2 className="text-2xl md:text-3xl font-black text-white mb-6 flex items-center space-x-2">
+            <Target className="w-7 h-7 text-emerald-400" />
+            <span>Remaining Today</span>
+          </h2>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 border border-white/10">
+              <div className="text-gray-400 text-sm mb-1">Calories</div>
+              <div className="text-2xl font-black text-emerald-300">{Math.max(0, remainingCalories)}</div>
+              <div className="text-xs text-gray-500">kcal left</div>
+            </div>
+            <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 border border-white/10">
+              <div className="text-gray-400 text-sm mb-1">Protein</div>
+              <div className="text-2xl font-black text-blue-300">{Math.max(0, remainingProtein)}g</div>
+              <div className="text-xs text-gray-500">left</div>
+            </div>
+            <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 border border-white/10">
+              <div className="text-gray-400 text-sm mb-1">Carbs</div>
+              <div className="text-2xl font-black text-green-300">{Math.max(0, remainingCarbs)}g</div>
+              <div className="text-xs text-gray-500">left</div>
+            </div>
+            <div className="bg-white/5 backdrop-blur-xl rounded-xl p-4 border border-white/10">
+              <div className="text-gray-400 text-sm mb-1">Fats</div>
+              <div className="text-2xl font-black text-amber-300">{Math.max(0, fatsGoal - totalFats)}g</div>
+              <div className="text-xs text-gray-500">left</div>
+            </div>
+          </div>
+
+          {remainingCalories > 100 && (
+            <div className="bg-gradient-to-r from-emerald-500/20 to-teal-500/20 rounded-xl p-4 border border-emerald-500/30">
+              <p className="text-emerald-300 font-bold mb-2">💡 Best option for next meal:</p>
+              <p className="text-white">
+                {remainingProtein > 30 ? 'High-protein meal' : remainingCarbs > 40 ? 'Carb-focused meal' : 'Balanced light meal'} 
+                {' '}- You have {Math.max(0, remainingCalories)} kcal to work with
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Add Shortcuts */}
+        <div className="bg-gradient-to-br from-violet-500/10 to-purple-500/10 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 border border-violet-500/30">
+          <h2 className="text-2xl md:text-3xl font-black text-white mb-6 flex items-center space-x-2">
+            <Zap className="w-7 h-7 text-violet-400" />
+            <span>Quick Add</span>
+          </h2>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button
+              onClick={addYesterdayMeal}
+              className="group relative bg-gradient-to-r from-blue-500/20 to-indigo-500/20 hover:from-blue-500/30 hover:to-indigo-500/30 border border-blue-500/30 rounded-xl p-4 transition-all transform hover:scale-105"
+            >
+              <Calendar className="w-8 h-8 text-blue-400 mb-2 mx-auto" />
+              <div className="text-white font-bold text-sm">Yesterday's Meal</div>
+              <div className="text-xs text-gray-400 mt-1">{yesterdayMeal.name}</div>
+            </button>
+
+            <button
+              onClick={() => addCommonFood('Banana', 105, 1, 27, 0)}
+              className="group relative bg-gradient-to-r from-yellow-500/20 to-amber-500/20 hover:from-yellow-500/30 hover:to-amber-500/30 border border-yellow-500/30 rounded-xl p-4 transition-all transform hover:scale-105"
+            >
+              <Apple className="w-8 h-8 text-yellow-400 mb-2 mx-auto" />
+              <div className="text-white font-bold text-sm">Banana</div>
+              <div className="text-xs text-gray-400 mt-1">105 kcal snack</div>
+            </button>
+
+            <button
+              onClick={() => addCommonFood('Almonds (1oz)', 160, 6, 6, 14)}
+              className="group relative bg-gradient-to-r from-orange-500/20 to-red-500/20 hover:from-orange-500/30 hover:to-red-500/30 border border-orange-500/30 rounded-xl p-4 transition-all transform hover:scale-105"
+            >
+              <Coffee className="w-8 h-8 text-orange-400 mb-2 mx-auto" />
+              <div className="text-white font-bold text-sm">Almonds</div>
+              <div className="text-xs text-gray-400 mt-1">160 kcal snack</div>
+            </button>
+
+            <button
+              onClick={() => addCommonFood('Protein Shake', 200, 25, 15, 5)}
+              className="group relative bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 border border-cyan-500/30 rounded-xl p-4 transition-all transform hover:scale-105"
+            >
+              <Droplet className="w-8 h-8 text-cyan-400 mb-2 mx-auto" />
+              <div className="text-white font-bold text-sm">Protein Shake</div>
+              <div className="text-xs text-gray-400 mt-1">200 kcal drink</div>
+            </button>
+          </div>
+        </div>
 
         {/* Micronutrients & Hydration */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -515,7 +873,18 @@ export default function NutritionPage() {
                       </div>
                       <div>
                         <h3 className="text-lg md:text-xl font-bold text-white">{meal.name}</h3>
-                        <p className="text-gray-400 text-sm">{mealType.label} • {meal.time}</p>
+                        <p className="text-gray-400 text-sm flex items-center space-x-2">
+                          <span>{mealType.label} • {meal.time}</span>
+                          {meal.mood && (
+                            <span className="ml-2">
+                              {meal.mood === 'happy' && '😊'}
+                              {meal.mood === 'stressed' && '😰'}
+                              {meal.mood === 'tired' && '😴'}
+                              {meal.mood === 'energetic' && '⚡'}
+                              {meal.mood === 'neutral' && '😐'}
+                            </span>
+                          )}
+                        </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-4 gap-3 md:flex md:items-center md:space-x-6">
@@ -654,6 +1023,33 @@ export default function NutritionPage() {
                     placeholder="0"
                     className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition-all"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-gray-300 text-sm font-semibold mb-2 block">How are you feeling?</label>
+                <div className="grid grid-cols-5 gap-2">
+                  {[
+                    { value: 'happy', emoji: '😊', label: 'Happy' },
+                    { value: 'stressed', emoji: '😰', label: 'Stressed' },
+                    { value: 'tired', emoji: '😴', label: 'Tired' },
+                    { value: 'energetic', emoji: '⚡', label: 'Energetic' },
+                    { value: 'neutral', emoji: '😐', label: 'Neutral' }
+                  ].map((mood) => (
+                    <button
+                      key={mood.value}
+                      type="button"
+                      onClick={() => setNewMeal({...newMeal, mood: mood.value as any})}
+                      className={`p-3 rounded-xl border-2 transition-all ${
+                        newMeal.mood === mood.value 
+                          ? 'border-emerald-500 bg-emerald-500/20' 
+                          : 'border-slate-700 bg-slate-800 hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="text-2xl mb-1">{mood.emoji}</div>
+                      <div className="text-xs text-gray-400">{mood.label}</div>
+                    </button>
+                  ))}
                 </div>
               </div>
 
