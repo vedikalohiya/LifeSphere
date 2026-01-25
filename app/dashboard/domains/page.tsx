@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Apple, Dumbbell, DollarSign, BookOpen, Target, ArrowRight, Search, Zap, CheckCircle2, TrendingUp, Clock, Sparkles } from 'lucide-react'
+import { Apple, Dumbbell, DollarSign, BookOpen, Target, ArrowRight, Search, Zap, CheckCircle2, TrendingUp, Clock, Sparkles, Users, Heart } from 'lucide-react'
 
 export default function DomainsPage() {
   const router = useRouter()
@@ -89,6 +89,38 @@ export default function DomainsPage() {
       streak: 15,
       recommended: true,
       beginner: false
+    },
+    {
+      id: 'learning',
+      title: 'Learning & Skill Growth',
+      description: 'Master new skills, track study time, build learning streaks, level up continuously',
+      outcome: 'Never stop growing, master what matters',
+      icon: BookOpen,
+      gradient: 'from-indigo-500 to-blue-600',
+      path: '/dashboard/learning',
+      features: ['Study Time Tracking', 'Skill Levels', 'Learning Streaks', 'Resources & Goals'],
+      category: 'growth',
+      cta: 'Learn',
+      progress: 58,
+      streak: 9,
+      recommended: true,
+      beginner: true
+    },
+    {
+      id: 'selfcare',
+      title: 'Self-Care & Restoration',
+      description: 'Rest, recover, and prevent burnout with gentle self-care tracking',
+      outcome: 'Rest is not laziness - it\'s balance',
+      icon: Heart,
+      gradient: 'from-pink-500 to-purple-600',
+      path: '/dashboard/selfcare',
+      features: ['Daily Check-Ins', 'Quick Relief Tools', 'Burnout Detection', 'Rest Balance'],
+      category: 'balance',
+      cta: 'Take Care',
+      progress: 64,
+      streak: 7,
+      recommended: true,
+      beginner: true
     },
   ]
 
