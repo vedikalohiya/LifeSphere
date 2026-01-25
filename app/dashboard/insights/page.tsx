@@ -740,6 +740,12 @@ export default function InsightsPage() {
   const [showEnvironmental, setShowEnvironmental] = useState(false)
   const [currentQuestion, setCurrentQuestion] = useState('')
   const [questionAnswer, setQuestionAnswer] = useState<Question | null>(null)
+  const [notificationPrefs, setNotificationPrefs] = useState([
+    { type: 'insight', enabled: true, frequency: 'daily' },
+    { type: 'streak', enabled: true, frequency: 'daily' },
+    { type: 'milestone', enabled: true, frequency: 'immediate' },
+    { type: 'weekly-digest', enabled: false, frequency: 'weekly' }
+  ])
 
   // ==============================
   // FUNCTIONS
